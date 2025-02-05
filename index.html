@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Időjárás bárhol</title>
+    <!-- CSS könyvtárak -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="src/style.css">
+</head>
+
+<body>
+    <!-- Particles.js háttér -->
+    <div id="particles-js"></div>
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <!-- Főcím -->
+                <h1 class="text-white text-center mb-4 display-4" id="mainTitle">
+                    <i class="fas fa-cloud-sun me-3"></i>Időjárás bárhol
+                </h1>
+                
+                <!-- Keresési form -->
+                <div class="weather-card p-4 mb-4" id="searchCard" data-aos="fade-up">
+                    <form id="weatherForm" class="d-flex gap-3">
+                        <input type="text" 
+                               id="cityInput" 
+                               class="form-control search-input flex-grow-1" 
+                               placeholder="Írja be a város nevét..."
+                               required
+                               autocomplete="off">
+                        <button type="submit" class="btn btn-primary search-button">
+                            <i class="fas fa-search me-2"></i>Keresés
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Betöltés jelző -->
+                <div class="loading" id="loadingIndicator">
+                    <div class="loading-spinner"></div>
+                </div>
+
+                <!-- Hibaüzenet -->
+                <div class="alert alert-danger mt-3" id="errorMessage" style="display: none;">
+                </div>
+
+                <!-- Időjárás adatok -->
+                <div id="weatherData" style="display: none;">
+                    <!-- Fő időjárás információ -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-lg-6">
+                            <div class="weather-card p-4 h-100" id="mainWeatherCard" data-aos="fade-right">
+                                <div class="text-center">
+                                    <img id="weatherIcon" class="weather-icon mb-3 floating" src="/placeholder.svg" alt="Időjárás ikon">
+                                    <h2 id="cityName" class="mb-3 display-5 fw-bold"></h2>
+                                    <h3 id="temperature" class="display-2 mb-3 gradient-text"></h3>
+                                    <p id="weatherDescription" class="fs-4 text-muted text-capitalize"></p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-6">
+                            <div class="weather-card p-4 h-100" id="detailsCard" data-aos="fade-left">
+                                <h3 class="mb-4 text-primary">
+                                    <i class="fas fa-info-circle me-2"></i>Részletes adatok
+                                </h3>
+                                <div class="weather-details">
+                                    <div class="weather-stat" data-tilt>
+                                        <i class="fas fa-temperature-high stat-icon"></i>
+                                        <span>Hőérzet: </span>
+                                        <span id="feelsLike" class="fw-bold"></span>
+                                    </div>
+                                    <div class="weather-stat" data-tilt>
+                                        <i class="fas fa-tint stat-icon"></i>
+                                        <span>Páratartalom: </span>
+                                        <span id="humidity" class="fw-bold"></span>
+                                    </div>
+                                    <div class="weather-stat" data-tilt>
+                                        <i class="fas fa-wind stat-icon"></i>
+                                        <span>Szélsebesség: </span>
+                                        <span id="windSpeed" class="fw-bold"></span>
+                                    </div>
+                                    <div class="weather-stat" data-tilt>
+                                        <i class="fas fa-compress-alt stat-icon"></i>
+                                        <span>Légnyomás: </span>
+                                        <span id="pressure" class="fw-bold"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Extra időjárás információk -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-12">
+                            <div class="weather-card p-4" data-aos="fade-up">
+                                <h3 class="mb-4 text-primary">
+                                    <i class="fas fa-chart-line me-2"></i>További adatok
+                                </h3>
+                                <div class="row g-4">
+                                    <div class="col-md-4">
+                                        <div class="highlight-card" data-tilt>
+                                            <i class="fas fa-sun mb-3 fa-2x text-warning"></i>
+                                            <h4 class="mb-2">UV Index</h4>
+                                            <p id="uvIndex" class="mb-0">Mérsékelt</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="highlight-card" data-tilt>
+                                            <i class="fas fa-eye mb-3 fa-2x text-info"></i>
+                                            <h4 class="mb-2">Látótávolság</h4>
+                                            <p id="visibility" class="mb-0">10 km</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="highlight-card" data-tilt>
+                                            <i class="fas fa-cloud mb-3 fa-2x text-primary"></i>
+                                            <h4 class="mb-2">Felhőzet</h4>
+                                            <p id="clouds" class="mb-0">30%</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/particles.js/2.0.0/particles.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.7.0/vanilla-tilt.min.js"></script>
+    
+    <script>
+        // AOS inicializálása
+        AOS.init({
+            duration: 1000,
+            once: true
+        });
+
+        // Particles.js konfiguráció
+        particlesJS("particles-js", {
+            particles: {
+                number: { value: 80, density: { enable: true, value_area: 800 } },
+                color: { value: "#ffffff" },
+                shape: { type: "circle" },
+                opacity: {
+                    value: 0.5,
+                    random: false,
+                    animation: { enable: true, speed: 1, minimumValue: 0.1, sync: false }
+                },
+                size: {
+                    value: 3,
+                    random: true,
+                    animation: { enable: true, speed: 2, minimumValue: 0.1, sync: false }
+                },
+                line_linked: {
+                    enable: true,
+                    distance: 150,
+                    color: "#ffffff",
+                    opacity: 0.4,
+                    width: 1
+                },
+                move: {
+                    enable: true,
+                    speed: 2,
+                    direction: "none",
+                    random: false,
+                    straight: false,
+                    outMode: "out",
+                    bounce: false,
+                }
+            },
+            interactivity: {
+                detectsOn: "canvas",
+                events: {
+                    onhover: { enable: true, mode: "repulse" },
+                    onclick: { enable: true, mode: "push" },
+                    resize: true
+                },
+                modes: {
+                    repulse: { distance: 100, duration: 0.4 },
+                    push: { particles_nb: 4 }
+                }
+            },
+            retina_detect: true
+        });
+
+        // VanillaTilt inicializálása
+        VanillaTilt.init(document.querySelectorAll("[data-tilt]"), {
+            max: 5,
+            speed: 400,
+            glare: true,
+            "max-glare": 0.2,
+        });
+
+        // Kezdeti GSAP animációk
+        gsap.from("#mainTitle", {
+            duration: 1.5,
+            y: -50,
+            opacity: 0,
+            ease: "elastic.out(1, 0.75)"
+        });
+
+        gsap.to("#searchCard", {
+            duration: 1,
+            opacity: 1,
+            y: 0,
+            delay: 0.5,
+            ease: "power3.out"
+        });
+
+        document.getElementById('weatherForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const city = document.getElementById('cityInput').value;
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const errorMessage = document.getElementById('errorMessage');
+            const weatherData = document.getElementById('weatherData');
+            
+            if (!city) {
+                errorMessage.textContent = 'Kérem írjon be egy város nevet!';
+                errorMessage.style.display = 'block';
+                return;
+            }
+
+            loadingIndicator.style.display = 'block';
+            errorMessage.style.display = 'none';
+            weatherData.style.display = 'none';
+
+            try {
+                const response = await fetch(
+                    `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=b15cfde62fb3c0eea6f05f18f481038a&units=metric&lang=hu`
+                );
+                const data = await response.json();
+
+                if (data.cod === '404') {
+                    throw new Error('A megadott város nem található. Kérjük, ellenőrizze a város nevét!');
+                }
+
+                if (data.cod !== 200) {
+                    throw new Error('Hiba történt az adatok lekérése során!');
+                }
+
+                // Adatok frissítése animációval
+                const updateWithAnimation = (elementId, value) => {
+                    const element = document.getElementById(elementId);
+                    gsap.from(element, {
+                        duration: 0.5,
+                        opacity: 0,
+                        y: 20,
+                        onStart: () => element.textContent = value
+                    });
+                };
+
+                updateWithAnimation('cityName', data.name);
+                updateWithAnimation('temperature', `${Math.round(data.main.temp)}°C`);
+                updateWithAnimation('weatherDescription', data.weather[0].description);
+                updateWithAnimation('feelsLike', `${Math.round(data.main.feels_like)}°C`);
+                updateWithAnimation('humidity', `${data.main.humidity}%`);
+                updateWithAnimation('windSpeed', `${Math.round(data.wind.speed * 3.6)} km/h`);
+                updateWithAnimation('pressure', `${data.main.pressure} hPa`);
+                updateWithAnimation('visibility', `${(data.visibility / 1000).toFixed(1)} km`);
+                updateWithAnimation('clouds', `${data.clouds.all}%`);
+                
+                // Időjárás ikon frissítése
+                const iconCode = data.weather[0].icon;
+                const weatherIcon = document.getElementById('weatherIcon');
+                weatherIcon.src = `https://openweathermap.org/img/wn/${iconCode}@2x.png`;
+                
+                gsap.from(weatherIcon, {
+                    duration: 1,
+                    scale: 0,
+                    rotation: 360,
+                    ease: "back.out(1.7)"
+                });
+
+                // Adatok megjelenítése
+                weatherData.style.display = 'block';
+                
+                // Kártyák animációja
+                gsap.fromTo("#mainWeatherCard", 
+                    { opacity: 0, y: 50 },
+                    { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }
+                );
+
+                gsap.fromTo("#detailsCard",
+                    { opacity: 0, y: 50 },
+                    { opacity: 1, y: 0, duration: 0.8, delay: 0.2, ease: "power3.out" }
+                );
+
+                // Weather stats animációja
+                gsap.fromTo(".weather-stat",
+                    { opacity: 0, x: -50 },
+                    { 
+                        opacity: 1, 
+                        x: 0, 
+                        duration: 0.5, 
+                        stagger: 0.1,
+                        ease: "power2.out",
+                        delay: 0.5
+                    }
+                );
+
+                // Highlight cards animációja
+                gsap.fromTo(".highlight-card",
+                    { opacity: 0, y: 30 },
+                    { 
+                        opacity: 1, 
+                        y: 0, 
+                        duration: 0.5, 
+                        stagger: 0.1,
+                        ease: "back.out(1.7)",
+                        delay: 0.8
+                    }
+                );
+
+            } catch (error) {
+                console.error('Hiba:', error);
+                errorMessage.textContent = error.message || 'Hiba történt az adatok lekérése során. Kérjük, próbálja újra!';
+                errorMessage.style.display = 'block';
+                
+                // Hibaüzenet animáció
+                gsap.from(errorMessage, {
+                    duration: 0.5,
+                    opacity: 0,
+                    y: -20,
+                    ease: "power2.out"
+                });
+            } finally {
+                loadingIndicator.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
